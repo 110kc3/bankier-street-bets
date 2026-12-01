@@ -2,26 +2,26 @@
   "symbol": "ERSTEPL",
   "companyName": "Erste Bank Polska SA",
   "quoteUrl": "https://www.bankier.pl/inwestowanie/profile/quote.html?symbol=ERSTEPL",
-  "forumUrl": "https://www.bankier.pl/forum/forum_o_erste-bank-polska-sa,6,21,38.html",
-  "updatedAt": "2026-11-24T09:52:41.652Z",
+  "forumUrl": "https://www.bankier.pl/forum/forum_o_erste-bank-polska,6,21,38.html",
+  "updatedAt": "2026-12-01T01:58:52.505Z",
   "report": {
     "available": true,
     "source": "Bankier.pl forum",
-    "fetchedAt": "2026-11-24T09:52:41.652Z",
+    "fetchedAt": "2026-12-01T01:58:52.505Z",
     "windowDays": 365,
     "requestedDays": 7,
     "windowExtended": true,
-    "threadsScanned": 14
+    "threadsScanned": 16
   },
   "analysis": {
     "signal": "HOLD",
     "score": 0,
-    "confidence": 0.53,
-    "commentCount": 34,
+    "confidence": 0.55,
+    "commentCount": 37,
     "breakdown": {
       "positive": 5,
       "negative": 6,
-      "neutral": 23
+      "neutral": 26
     },
     "trend": [
       {
@@ -163,10 +163,20 @@
         "date": "2026-10-12",
         "score": -0.322,
         "count": 1
+      },
+      {
+        "date": "2026-11-26",
+        "score": 0,
+        "count": 2
+      },
+      {
+        "date": "2026-11-30",
+        "score": 0,
+        "count": 1
       }
     ],
     "trendDirection": "stable",
-    "summary": "Analiza 34 komentarzy z ostatnich 365 dni: nastroje mieszane (5 pozytywnych, 6 negatywnych, 23 neutralnych), sentyment dzień do dnia jest stabilny. Wagi: świeżość komentarza i głosy społeczności (+/-).",
+    "summary": "Analiza 37 komentarzy z ostatnich 365 dni: nastroje mieszane (5 pozytywnych, 6 negatywnych, 26 neutralnych), sentyment dzień do dnia jest stabilny. Wagi: świeżość komentarza i głosy społeczności (+/-).",
     "topKeywords": [
       {
         "word": "dalej",
@@ -175,6 +185,10 @@
       {
         "word": "https",
         "count": 4
+      },
+      {
+        "word": "myslicie",
+        "count": 3
       },
       {
         "word": "nowego",
@@ -193,24 +207,62 @@
         "count": 3
       },
       {
+        "word": "zeby",
+        "count": 2
+      },
+      {
+        "word": "ktos",
+        "count": 2
+      },
+      {
         "word": "zlecen",
-        "count": 2
-      },
-      {
-        "word": "niech",
-        "count": 2
-      },
-      {
-        "word": "ciekawe",
-        "count": 2
-      },
-      {
-        "word": "analizy",
         "count": 2
       }
     ]
   },
   "comments": [
+    {
+      "id": "76558711",
+      "author": "Wojtek",
+      "postedAt": "2026-11-30 10:25",
+      "threadTitle": "biuro maklerskie aż sms dziś przysłało",
+      "url": "https://www.bankier.pl/forum/temat_biuro-maklerskie-az-sms-dzis-przyslalo,76558711.html",
+      "body": "naganiają żeby się zapisać na skup akcji :)",
+      "votes": {
+        "up": 0,
+        "down": 0
+      },
+      "sentimentScore": 0,
+      "sentimentLabel": "Neutral"
+    },
+    {
+      "id": "76531329",
+      "author": "Hubabuba",
+      "postedAt": "2026-11-26 17:36",
+      "threadTitle": "Re: Dlaczego taka cisza?",
+      "url": "https://www.bankier.pl/forum/temat_dlaczego-taka-cisza,76526867.html",
+      "body": "Wezwanie jak wezwanie,pytanie kto odda za takie pieniadze",
+      "votes": {
+        "up": 1,
+        "down": 0
+      },
+      "sentimentScore": 0,
+      "sentimentLabel": "Neutral"
+    },
+    {
+      "id": "76526867",
+      "author": "Tomek",
+      "postedAt": "2026-11-26 12:16",
+      "threadTitle": "Dlaczego taka cisza?",
+      "url": "https://www.bankier.pl/forum/temat_dlaczego-taka-cisza,76526867.html",
+      "body": "Bardzo dawno tu nie bylem. Co myślicie o wezwaniu? Jest tutaj ktoś jeszcze?",
+      "votes": {
+        "up": 0,
+        "down": 0
+      },
+      "sentimentScore": 0,
+      "sentimentLabel": "Neutral"
+    },
     {
       "id": "76047113",
       "author": "jacek303",
