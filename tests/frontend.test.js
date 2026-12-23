@@ -44,7 +44,7 @@ function makeStock(symbol, over = {}) {
 
 const flush = () => new Promise((r) => setTimeout(r, 5));
 
-async function boot({ indexData, stocks = {}, failIndex = false, url = 'http://localhost/' } = {}) {
+async function boot({ indexData, stocks = {}, failIndex = false, indexGate = null, url = 'http://localhost/' } = {}) {
   const dom = new JSDOM(html.replace(/<script[^>]*src="\.\/app\.js"[^>]*><\/script>/, ''), {
     url, runScripts: 'outside-only', pretendToBeVisual: true
   });
@@ -54,6 +54,7 @@ async function boot({ indexData, stocks = {}, failIndex = false, url = 'http://l
   window.fetch = async (url) => {
     fetched.push(String(url));
     if (String(url).includes('index.json')) {
+      await indexGate;
       if (failIndex) throw new Error('net');
       return { ok: true, json: async () => indexData };
     }
@@ -333,4 +334,100 @@ test('nagłówki: różne spółki dostają różne wydania (różnorodność z 
     variants.add(document.querySelector('.headline').innerHTML.replace(new RegExp(sym + ' SA'), 'NAZWA'));
   }
   assert.ok(variants.size > 1, 'pula nagłówków BUY powinna dawać więcej niż jeden wariant');
+});
+
+function deferredFetch(window) {
+  const pending = {};
+  window.fetch = (url) => new Promise((resolve, reject) => {
+    const symbol = String(url).match(/stocks\/([A-Z0-9-]+)\.json/)[1];
+    pending[symbol] = {
+      succeed: () => resolve({ ok: true, json: async () => makeStock(symbol) }),
+      fail: () => reject(new Error('net'))
+    };
+  });
+  return pending;
+}
+
+function submitSymbol({ window, document }, symbol) {
+  document.querySelector('#symbol-input').value = symbol;
+  document.querySelector('#symbol-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+}
+
+async function bootWithDeferredStocks() {
+  const indexData = { generatedAt: '2026-06-10T06:00:00.000Z', reports: [makeReport('XXX')] };
+  const page = await boot({ indexData, stocks: { XXX: makeStock('XXX') } });
+  return { ...page, pending: deferredFetch(page.window) };
+}
+
+test('wyścig: spóźniona odpowiedź nie zastępuje najnowszego wyboru', async () => {
+  const page = await bootWithDeferredStocks();
+  submitSymbol(page, 'AAA');
+  submitSymbol(page, 'BBB');
+  page.pending.BBB.succeed();
+  await flush();
+  page.pending.AAA.succeed();
+  await flush();
+  assert.ok(page.document.querySelector('.headline').textContent.includes('BBB SA'));
+  assert.equal(new URL(page.window.location.href).searchParams.get('symbol'), 'BBB');
+});
+
+test('wyścig: spóźniony błąd nie zastępuje najnowszego wyboru', async () => {
+  const page = await bootWithDeferredStocks();
+  submitSymbol(page, 'AAA');
+  submitSymbol(page, 'BBB');
+  page.pending.BBB.succeed();
+  await flush();
+  page.pending.AAA.fail();
+  await flush();
+  assert.ok(page.document.querySelector('.headline')?.textContent.includes('BBB SA'));
+});
+
+test('wyścig: spóźniona odpowiedź nie zastępuje komunikatu o złym tickerze', async () => {
+  const page = await bootWithDeferredStocks();
+  submitSymbol(page, 'AAA');
+  submitSymbol(page, '???');
+  page.pending.AAA.succeed();
+  await flush();
+  assert.ok(page.document.querySelector('#app').textContent.includes('KRZYWY TICKER'));
+});
+
+test('wyścig: spóźniony indeks nie zastępuje spółki wybranej przez czytelnika', async () => {
+  const indexData = { generatedAt: '2026-06-10T06:00:00.000Z', reports: [makeReport('DRAMA', { score: -0.9 })] };
+  let releaseIndex;
+  const indexGate = new Promise((resolve) => { releaseIndex = resolve; });
+  const page = await boot({ indexData, indexGate });
+  const pending = deferredFetch(page.window);
+  submitSymbol(page, 'BBB');
+  releaseIndex();
+  await flush();
+  pending.BBB.succeed();
+  pending.DRAMA?.succeed();
+  await flush();
+  assert.ok(page.document.querySelector('.headline').textContent.includes('BBB SA'));
+  assert.equal(page.document.querySelector('#symbol-input').value, 'BBB');
+  assert.equal(page.document.querySelectorAll('.kiosk-item').length, 1);
+});
+
+test('archiwum: stare dane => widoczna data końca danych według czasu polskiego', async () => {
+  const indexData = { generatedAt: new Date().toISOString(), reports: [
+    makeReport('XXX', { updatedAt: '2026-11-20T10:00:00.000Z' }),
+    makeReport('YYY', { updatedAt: '2026-11-30T23:30:00.000Z' })
+  ] };
+  const { document } = await boot({ indexData, stocks: { XXX: makeStock('XXX'), YYY: makeStock('YYY') } });
+  const notice = document.querySelector('#archive-notice');
+  assert.equal(notice.hidden, false);
+  assert.match(notice.textContent, /dane kończą się 1 grudnia 2026/);
+});
+
+test('archiwum: świeże dane => komunikat ukryty', async () => {
+  const fresh = new Date().toISOString();
+  const indexData = { generatedAt: fresh, reports: [makeReport('XXX', { updatedAt: fresh })] };
+  const { document } = await boot({ indexData, stocks: { XXX: makeStock('XXX') } });
+  assert.equal(document.querySelector('#archive-notice').hidden, true);
+});
+
+test('workflow refresh: tylko ręczne uruchomienie, bez harmonogramu', async () => {
+  const workflow = await fs.readFile('.github/workflows/refresh-data.yml', 'utf8');
+  assert.match(workflow, /^ {2}workflow_dispatch:/m);
+  assert.doesNotMatch(workflow, /^\s*(schedule|- cron):/m);
 });

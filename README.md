@@ -2,6 +2,7 @@
 
 [![Status: complete](https://img.shields.io/badge/status-complete%2C%20not%20maintained-lightgrey)](#project-status)
 [![Tests](https://github.com/110kc3/bankier-street-bets/actions/workflows/test.yml/badge.svg)](https://github.com/110kc3/bankier-street-bets/actions/workflows/test.yml)
+[![Last data refresh](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2F110kc3.github.io%2Fbankier-street-bets%2Fdata%2Findex.json&query=%24.generatedAt&label=last%20data%20refresh&color=lightgrey)](#data-status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Satirical **Buy / Hold / Sell** signal generator for Warsaw Stock Exchange (GPW) equities, driven by sentiment analysis of retail investor comments on the Bankier.pl forums.
@@ -10,11 +11,20 @@ Satirical **Buy / Hold / Sell** signal generator for Warsaw Stock Exchange (GPW)
 
 ![Bankier Street Bets Screenshot](docs/screenshot.png)
 
+## Data status
+
+**Archive: when this was checked on 23 December 2026, the data ended on 1 December 2026.** Bankier.pl answers the
+scraper with HTTP 403, and this project does not go around that block. The scheduled refresh is off, so the signals do
+not describe today's forum. A manual refresh is still possible if access is permitted again.
+
+The badge above reads the last refresh time from the published data. The site calculates its archive notice from the
+newest stock date. The notice is hidden while that date is less than 14 hours old and returns when the data gets older.
+
 ## Highlights
 
 - **Sentiment Engine:** Stem-based Polish lexicon scoring with inflection tolerance, slang detection, and community upvote weighting
 - **Dynamic Window Escalation:** Automatically widens sampling windows for low-liquidity forum threads
-- **Static Architecture:** Automated GitHub Actions scraping pipeline publishing static JSON to a vintage tabloid-styled GitHub Pages frontend
+- **Static Architecture:** Manually started GitHub Actions scraping pipeline publishing static JSON to a vintage tabloid-styled GitHub Pages frontend
 - **Native Tests:** `node:test` suite (jsdom for the frontend) covering collector pagination, scoring heuristics, the data contract, and frontend rendering
 
 ## Project status

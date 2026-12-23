@@ -10,6 +10,7 @@ const tickerList = document.querySelector('#ticker-list');
 const pilneTape = document.querySelector('#pilne-tape');
 const pilneTape2 = document.querySelector('#pilne-tape-2');
 const mastheadDate = document.querySelector('#masthead-date');
+const archiveNotice = document.querySelector('#archive-notice');
 const mastheadNaklad = document.querySelector('#masthead-naklad');
 
 
@@ -180,6 +181,22 @@ function isStale(date) {
   return hoursSince(date) > STALE_HOURS;
 }
 
+function latestDataTime(indexData) {
+  const times = indexData.reports.map((report) => Date.parse(report.updatedAt)).filter(Number.isFinite);
+  return times.length ? Math.max(...times) : Date.parse(indexData.generatedAt);
+}
+
+function renderArchiveNotice(indexData) {
+  const dataTime = latestDataTime(indexData);
+  const dataDate = Number.isFinite(dataTime)
+    ? new Date(dataTime).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Warsaw' })
+    : null;
+  archiveNotice.hidden = Number.isFinite(dataTime) && (Date.now() - dataTime) / 3600000 <= STALE_HOURS;
+  archiveNotice.textContent = dataDate
+    ? `ARCHIWUM: dane kończą się ${dataDate}. Automatyczne odświeżanie jest wyłączone. Sygnały nie pokazują dzisiejszych nastrojów.`
+    : 'ARCHIWUM: data danych jest nieznana. Automatyczne odświeżanie jest wyłączone.';
+}
+
 function trendLabel(score, seed) {
   const bucket = TREND_LABELS.find((b) => score >= b.min) || TREND_LABELS[TREND_LABELS.length - 1];
   return pick(bucket.labels, seed);
@@ -252,6 +269,7 @@ function renderPilne(reports) {
 
 
 function renderReportsIndex(indexData) {
+  renderArchiveNotice(indexData);
   const stale = isStale(indexData.generatedAt);
   reportsUpdated.classList.toggle('stale', stale);
   reportsUpdated.textContent =
@@ -431,7 +449,11 @@ function urlSymbol() {
   }
 }
 
+let latestSelection = 0;
+
 async function loadStock(symbol, options = {}) {
+  latestSelection += 1;
+  const selection = latestSelection;
   const normalized = String(symbol || '').trim().toUpperCase();
   if (!normalized) {
     setMessage('PUSTA STRONA!!!', 'Wpisz kod spółki, np. JSW. Bez tego drukujemy same przecinki.', true);
@@ -447,9 +469,11 @@ async function loadStock(symbol, options = {}) {
     const response = await fetch(`./data/stocks/${normalized}.json`, { cache: 'no-store' });
     if (!response.ok) throw new Error('not-found');
     const data = await response.json();
+    if (selection !== latestSelection) return;
     renderStock(data, options);
     if (!options.skipUrl) syncUrl(normalized, options.replaceUrl === true);
   } catch {
+    if (selection !== latestSelection) return;
     setMessage(
       'WYDANIE ZAGINĘŁO W DRUKARNI!!!',
       `Nie znaleziono pliku danych dla ${normalized}. Dodaj ticker do config/stocks.json i uruchom workflow refresh — zecer czeka.`,
@@ -464,6 +488,7 @@ async function loadReportsIndex() {
     if (!response.ok) throw new Error('index');
     const data = await response.json();
     renderReportsIndex(data);
+    if (latestSelection > 0) return;
 
     const reports = data.reports || [];
     if (reports.length) {
@@ -478,6 +503,7 @@ async function loadReportsIndex() {
     }
   } catch {
     reportsUpdated.textContent = 'Kiosk zamknięty — nie udało się wczytać listy raportów.';
+    if (latestSelection > 0) return;
     setMessage('KIOSK ZAMKNIĘTY', 'Nie udało się wczytać data/index.json. Sprawdź, czy workflow refresh wygenerował dane.', true);
   }
 }

@@ -30,8 +30,6 @@ on:
         options:
           - configured
           - top20
-  schedule:
-    - cron: '15 */6 * * *'
 
 permissions:
   contents: write

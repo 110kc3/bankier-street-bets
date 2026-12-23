@@ -8,7 +8,7 @@ Evidence collected: 2026-11-06–2026-11-07. Chat item numbers: 8, 9, 10.
 
 This dated report preserves the findings and feature suggestions already reported in chat.
 The owner authorized recording, committing and pushing this documentation. The findings
-remain unresolved, and the proposed features have not been selected for implementation.
+remain unresolved unless an item says otherwise, and the proposed features have not been selected for implementation.
 This is an evidence report, not a second accepted work queue. Existing project decisions,
 accepted tasks and owner-only blockers remain authoritative in [README.md](../README.md).
 
@@ -25,7 +25,8 @@ CI result to claim.
 
 ## 8. Scheduled refresh is blocked by upstream HTTP 403 responses
 
-Type: Open finding — not fixed. Priority: High. Estimated effort: Medium.
+Type: Handled on 2026-12-23 without a new source. The schedule is off, manual start remains, and the site shows the
+date on which the data ends. The source still answered HTTP 403 in the last scheduled run that day. Priority: High.
 
 All 19 stock forum scrape targets on m.bankier.pl returned HTTP 403. The latest five refresh runs inspected during the audit failed, leaving the last successful dataset in place.
 
@@ -49,7 +50,7 @@ All 19 stocks can have zero comments and still pass the data contract. The colle
 
 ## 10. An older request can replace the latest stock selection
 
-Type: Open finding — not fixed. Priority: Medium. Estimated effort: Small.
+Type: Fixed on 2026-12-23. Only the latest selection can change the page or URL; tests cover it. Priority: Medium.
 
 Selecting AAA and then BBB can display AAA's headline and URL if the AAA request resolves last.
 

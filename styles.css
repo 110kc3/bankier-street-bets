@@ -52,6 +52,12 @@ body::after {
 .masthead h1 span { color: var(--red); }
 .masthead-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; font-style: italic; color: var(--ink-soft); margin-top: 10px; }
 
+.archive-notice {
+  margin: 14px 0 0; padding: 10px 14px;
+  background: var(--yellow); color: var(--ink); border: 2px solid var(--ink);
+  font-size: 16px; font-weight: 700; text-align: center;
+}
+
 .zamow { border-bottom: 2px solid var(--ink); padding: 14px 0 12px; }
 .zamow-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .zamow-label { font-family: 'Anton', sans-serif; font-size: 17px; letter-spacing: 0.08em; }
