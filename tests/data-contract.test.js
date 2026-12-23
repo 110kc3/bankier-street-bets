@@ -30,6 +30,14 @@ test('config/stocks.json <-> data/stocks spójne (cron nie zgubi spółek)', asy
   assert.deepEqual([...cfg].sort(), [...onDisk].sort());
 });
 
+test('co najmniej połowa spółek ma komentarze', () => {
+  const withComments = index.reports.filter((r) => r.commentCount > 0).length;
+  assert.ok(
+    withComments * 2 >= index.reports.length,
+    `komentarze ma tylko ${withComments} z ${index.reports.length} spółek`
+  );
+});
+
 test('index.json <-> data/stocks spójne 1:1', () => {
   const inIndex = new Set(index.reports.map((r) => r.symbol));
   const onDisk = new Set(stockFiles.map((f) => f.replace('.json', '')));

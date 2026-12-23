@@ -97,6 +97,7 @@ const MAX_POSTS_PER_THREAD = 200;
 const REQUEST_DELAY_MS = 150;
 const REQUEST_TIMEOUT_MS = 15000;
 const THREAD_CONCURRENCY = 4;
+const FAILED_THREAD_LIMIT = 0.5;
 
 
 function stripTags(input) {
@@ -472,9 +473,17 @@ function postToComment(post) {
   };
 }
 
+function assertEnoughThreadsRead(failedThreads, attemptedThreads) {
+  if (attemptedThreads > 0 && failedThreads / attemptedThreads >= FAILED_THREAD_LIMIT) {
+    throw new Error(`Could not read ${failedThreads} of ${attemptedThreads} forum threads`);
+  }
+}
+
 async function collectComments(forumMeta, cutoff, maxComments) {
   const threads = await fetchThreadsInWindow(forumMeta, cutoff);
   const comments = [];
+  let attemptedThreads = 0;
+  let failedThreads = 0;
 
   for (let i = 0; i < threads.length; i += THREAD_CONCURRENCY) {
     const batch = threads.slice(i, i + THREAD_CONCURRENCY);
@@ -482,15 +491,19 @@ async function collectComments(forumMeta, cutoff, maxComments) {
       try {
         return await fetchThreadComments(thread, cutoff);
       } catch {
+        failedThreads += 1;
         return [];
       }
     }));
+    attemptedThreads += batch.length;
     for (const posts of results) {
       for (const post of posts) comments.push(postToComment(post));
     }
     if (comments.length >= maxComments) break;
     await sleep(REQUEST_DELAY_MS);
   }
+
+  assertEnoughThreadsRead(failedThreads, attemptedThreads);
 
   const uniqueComments = [...new Map(comments.map((item) => [item.id, item])).values()]
     .sort((a, b) => (parsePostDate(b.postedAt)?.getTime() || 0) - (parsePostDate(a.postedAt)?.getTime() || 0))

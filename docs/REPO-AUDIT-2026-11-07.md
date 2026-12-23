@@ -38,7 +38,8 @@ All 19 stock forum scrape targets on m.bankier.pl returned HTTP 403. The latest 
 
 ## 9. The data gate accepts an all-empty snapshot
 
-Type: Open finding — not fixed. Priority: Medium. Estimated effort: Medium.
+Type: Fixed on 2026-12-23. A stock refresh fails and keeps the old file when half or more of the threads cannot be read.
+The data gate fails when more than half of the stocks have no comments. Tests cover it. Priority: Medium.
 
 All 19 stocks can have zero comments and still pass the data contract. The collector swallows individual thread failures and can mark affected results available.
 

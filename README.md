@@ -29,7 +29,7 @@ newest stock date. The notice is hidden while that date is less than 14 hours ol
 
 ## Project status
 
-The project is feature-complete and **no longer actively developed**. The scraper depends on Bankier.pl's unofficial mobile endpoints and markup; if those change, the collector needs updating, and `tests/data-contract.test.js` stops a broken scrape from being committed. Sentiment is a heuristic lexicon, not an ML model.
+The project is feature-complete and **no longer actively developed**. The scraper depends on Bankier.pl's unofficial mobile endpoints and markup; if those change, the collector needs updating, and `tests/data-contract.test.js` stops a broken scrape from being committed. A stock keeps its old data when half or more of its threads cannot be read, and the data gate fails when more than half of the stocks have no comments. Sentiment is a heuristic lexicon, not an ML model.
 
 ## Quick Start
 

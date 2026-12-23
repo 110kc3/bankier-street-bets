@@ -68,3 +68,43 @@ test('maxComments ogranicza liczbe zapisanych komentarzy', async (t) => {
   const stock = await collectStock('CICHA', { days: 365, minComments: 1, maxComments: 10 });
   assert.ok(stock.analysis.commentCount <= 10);
 });
+
+function mockFetchWithBlockedThreads(blockedIds) {
+  return (url) => {
+    const u = String(url);
+    const isThreadRequest = u.includes('get_thread?');
+    if (isThreadRequest && blockedIds.has(new URL(u).searchParams.get('thread_id'))) {
+      return Promise.resolve({ ok: false, status: 403, text: async () => '' });
+    }
+    return mockFetch(url);
+  };
+}
+
+test('zablokowane watki przerywaja odswiezanie zamiast dac pusty HOLD', async (t) => {
+  globalThis.fetch = mockFetchWithBlockedThreads(new Set(['1', '2', '3']));
+  t.after(() => { globalThis.fetch = realFetch; });
+  const { collectStock } = await import('../scripts/bankier.js');
+
+  await assert.rejects(collectStock('CICHA', { days: 90, minComments: 1 }), /Could not read 3 of 3/);
+});
+
+test('pojedynczy blad watku nie przerywa odswiezania', async (t) => {
+  globalThis.fetch = mockFetchWithBlockedThreads(new Set(['1']));
+  t.after(() => { globalThis.fetch = realFetch; });
+  const { collectStock } = await import('../scripts/bankier.js');
+
+  const stock = await collectStock('CICHA', { days: 90, minComments: 1 });
+  assert.equal(stock.analysis.commentCount, 11);
+});
+
+test('puste forum bez bledow daje jawnie zero komentarzy', async (t) => {
+  globalThis.fetch = (url) => String(url).includes('get_threads')
+    ? Promise.resolve({ ok: true, status: 200, text: async () => '{"threads":[]}' })
+    : mockFetch(url);
+  t.after(() => { globalThis.fetch = realFetch; });
+  const { collectStock } = await import('../scripts/bankier.js');
+
+  const stock = await collectStock('CICHA', { days: 7, minComments: 1 });
+  assert.equal(stock.report.threadsScanned, 0);
+  assert.equal(stock.analysis.commentCount, 0);
+});
